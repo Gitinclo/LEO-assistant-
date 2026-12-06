@@ -45,11 +45,10 @@ enum class ComplianceDocTab(
         fileName = "PRIVACY.md",
         summaryTitle = "Privacy Policy, Data Retention & GDPR/CCPA",
         content = """
-            • Local Room Persistence: Conversations are stored on-device in leo_ai_room.db using ChatMessageEntity and ChatMessageDao.
-            • AES-256-GCM Encryption at Rest: Every message and session preview is encrypted with a 256-bit AndroidKeyStore key, a unique 12-byte random IV/nonce, a 128-bit authentication tag, and Associated Authenticated Data (AAD) bound to the sessionId.
-            • Data Retention & Instant Wipe: Local transcripts remain solely on your device until you delete a session or tap "Clear all conversations" in Settings.
+            • Local Room Persistence (v4): Conversations, training profiles, raw ingested documents, and Q&A pairs are stored on-device in leo_ai_room.db.
+            • AES-256-GCM Encryption at Rest: Every message, session preview, ingested document, and Q&A pair is encrypted with a 256-bit AndroidKeyStore key, a unique 12-byte random IV/nonce, a 128-bit authentication tag, and Associated Authenticated Data (AAD) bound to the sessionId or profileId.
+            • 100% Offline Local Training Option: Train My AI Studio supports local Ollama teacher models (llama3.3, qwen2.5:14b) and Unsloth 4-bit QLoRA scripts for complete offline privacy.
             • Right to be Forgotten (GDPR / CCPA): Request full account or server-side erasure at creatergame31@gmail.com (processed within 30 days).
-            • Third-Party Disclosures: Covers PCI-DSS payment processors, optional ad network identifiers (GAID opt-out), and cookie controls.
         """.trimIndent()
     ),
     TERMS(
@@ -68,31 +67,31 @@ enum class ComplianceDocTab(
         fileName = "SECURITY.md",
         summaryTitle = "AES-256-GCM Architecture & Vulnerability Policy",
         content = """
-            • Authenticated Encryption (AEAD): Uses AES/GCM/NoPadding (256-bit key) with a fresh 96-bit (12-byte) SecureRandom nonce per write and 128-bit authentication tag.
-            • AAD Context Binding: Binds each encrypted message to its conversation sessionId so ciphertext cannot be transplanted across sessions.
-            • Zero Exposed Keys: Operates out of the box with zero client-side API keys or hardcoded secrets.
+            • Authenticated Encryption (AEAD): Uses AES/GCM/NoPadding (256-bit key) with a fresh 96-bit (12-byte) SecureRandom nonce per write and 128-bit authentication tag across all Room entities.
+            • AAD Context Binding: Binds each encrypted record to its owning sessionId or profileId so ciphertext cannot be transplanted across sessions or training profiles.
+            • Firebase App Check & Zero Exposed Keys: Uses Firebase AI Logic protected by App Check with zero client-side API keys or hardcoded secrets.
             • Private Vulnerability Reporting: Report security issues privately to creatergame31@gmail.com (48-hour acknowledgment SLA).
         """.trimIndent()
     ),
     GUARDRAILS(
         label = "GUARDRAILS",
         fileName = "CONTRIBUTING.md",
-        summaryTitle = "Vibe Coding Guardrails & Input Bounds Validation",
+        summaryTitle = "Vibe Coding Guardrails & MessageValidator",
         content = """
-            • InputBoundsValidator: Enforces strict character caps (messages <= 4,000 chars, titles <= 80 chars, previews <= 140 chars) and role validation (user | assistant) before Room DAO writes.
-            • Parameterized SQL Only: ChatMessageDao uses compile-time KSP-verified Room queries with zero string concatenation.
-            • Coroutine Safety: Rethrows CancellationException cleanly and keeps all database I/O off the main UI thread.
-            • Automated CI Pipeline (.github/workflows/build.yml): Enforces Kotlin compilation, Android Lint (0 errors), dependency auditing, code formatting, and JVM unit tests on every push.
+            • MessageValidator & InputBoundsValidator: Strips ASCII control characters, normalizes newlines, and enforces strict character caps (messages <= 4,000 chars, ingested docs <= 32,000 chars, titles <= 80 chars, previews <= 140 chars) before Room DAO writes.
+            • Parameterized SQL Only: ChatDao, ChatMessageDao, and TrainingDao use compile-time KSP-verified Room queries with zero string concatenation.
+            • Coroutine Safety: Rethrows CancellationException cleanly and keeps all database and network I/O off the main UI thread.
+            • Automated CI Pipeline (.github/workflows/build.yml): Enforces Kotlin compilation, Android Lint, dependency auditing, and JVM unit tests on every push.
         """.trimIndent()
     ),
     README(
         label = "README",
         fileName = "README.md",
-        summaryTitle = "LEO AI Architecture & Feature Overview",
+        summaryTitle = "LEO AI & Train My AI Studio Overview",
         content = """
-            • Calm Companion Experience: Time-of-day dynamic greetings, 5 curated starter prompts, multi-turn chat with animated typing indicator, and chronological history (TODAY, YESTERDAY, EARLIER).
-            • Clean MVVM + Room Architecture: Unidirectional data flow from ChatMessageDao & ChatDao -> LeoRepository -> LeoViewModel -> Jetpack Compose UI.
-            • Vibe Coding Disclosure: Built with director-led human architecture, AI-assisted synthesis, and automated anti-regression tests.
+            • Real-Time Gemini 3.8 Flash Companion: Live streaming multi-turn chat with time-of-day greetings, starter prompts, and active training profile adaptation.
+            • Train My AI Studio: 3-stage fine-tuning workspace featuring a Room Raw Document Ingestion Vault, Local Ollama Prompt Flow Orchestrator (llama3.3 / qwen2.5), Unsloth 4-bit QLoRA configurator, and Side-by-Side Base vs. Trained Judge Evaluator.
+            • 4-Phase Autonomous ML Pipeline (ml_pipeline/): End-to-end Python CLI for hardware inspection, synthetic dataset generation, QLoRA training, and side-by-side evaluation.
         """.trimIndent()
     ),
     LICENSE(
@@ -120,8 +119,8 @@ enum class ComplianceDocTab(
         fileName = "CHANGELOG.md",
         summaryTitle = "Release History & Semantic Versioning",
         content = """
-            • v1.1.0: Added AES-256-GCM at-rest encryption (ChatMessageCrypto) with AAD binding, InputBoundsValidator guardrails, expanded ChatMessageDao, and In-App Compliance & Legal Docs Hub.
-            • v1.0.1: Added 4-stage CI Guardrails workflow (.github/workflows/build.yml), API 24 UTC date compatibility, and monochrome adaptive icon support.
+            • v1.2.0: Added real Gemini 3.8 Flash streaming via Firebase AI Logic, Train My AI Studio, Room v4 IngestedDocumentEntity vault, Local Ollama Prompt Flow Orchestrator, and 4-Phase Python ML pipeline.
+            • v1.1.0: Added AES-256-GCM at-rest encryption (Aes256GcmCrypto & ChatMessageCrypto) with AAD binding, MessageValidator guardrails, and In-App Compliance Hub.
             • v1.0.0: Initial release of LEO AI with Welcome, Chat, History, and Settings screens backed by Room Database.
         """.trimIndent()
     )

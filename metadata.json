@@ -1,6 +1,6 @@
 {
   "name": "LEO AI",
-  "description": "A calm, thoughtful AI chat companion with a warm organic aesthetic and multi-turn conversation history.",
+  "description": "A calm, thoughtful AI companion with Gemini 3.8 Flash streaming, AES-256-GCM encrypted Room storage, and an end-to-end Train My AI Studio for local Ollama synthetic dataset generation and Unsloth 4-bit QLoRA fine-tuning.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

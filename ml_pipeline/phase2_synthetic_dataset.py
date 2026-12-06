@@ -136,12 +136,18 @@ def ingest_directory(source_dir: str) -> List[DocumentChunk]:
     return all_chunks
 
 
+_UNREACHABLE_OLLAMA_URLS = set()
+
+
 def _call_local_ollama_json(
     model: str,
     prompt: str,
     ollama_url: str = "http://localhost:11434/api/generate",
     timeout_sec: int = 120,
 ) -> Dict:
+    if ollama_url in _UNREACHABLE_OLLAMA_URLS:
+        raise urllib.error.URLError("Local Ollama endpoint unreachable (cached offline fallback)")
+
     payload = json.dumps(
         {
             "model": model,
@@ -158,10 +164,14 @@ def _call_local_ollama_json(
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
-        body = json.loads(resp.read().decode("utf-8"))
-        response_text = body.get("response", "{}")
-        return json.loads(response_text)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+            response_text = body.get("response", "{}")
+            return json.loads(response_text)
+    except (urllib.error.URLError, TimeoutError, OSError):
+        _UNREACHABLE_OLLAMA_URLS.add(ollama_url)
+        raise
 
 
 def generate_qa_pairs_from_chunk(
@@ -212,11 +222,16 @@ Content:
             raise
 
     # Deterministic local extraction fallback when Ollama daemon is not currently running
-    paragraphs = [p.strip() for p in chunk.content.split("\n\n") if len(p.strip()) > 40]
+    paragraphs = [
+        p.strip()
+        for p in chunk.content.split("\n\n")
+        if len(p.strip()) > 40 and not p.strip().startswith("---")
+    ]
     fallback_records: List[SyntheticQaRecord] = []
     for idx, para in enumerate(paragraphs[:pairs_per_chunk]):
-        first_line = para.splitlines()[0].strip("#* :-")
-        question = f"Based on {chunk.source_file}, what are the key technical requirements regarding '{first_line[:65]}'?"
+        lines = [ln.strip("#* :-") for ln in para.splitlines() if ln.strip("#* :-")]
+        heading = lines[0] if lines else chunk.source_file
+        question = f"Based on {chunk.source_file}, what are the key technical requirements regarding '{heading[:72]}'?"
         fallback_records.append(
             SyntheticQaRecord(
                 question=question,

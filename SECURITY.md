@@ -4,6 +4,7 @@
 
 | Version | Supported          |
 | ------- | ------------------ |
+| 1.2.x   | :white_check_mark: |
 | 1.1.x   | :white_check_mark: |
 | 1.0.x   | :white_check_mark: |
 
@@ -11,13 +12,15 @@
 
 ## Local Encryption & Database Security Architecture
 
-- **AES-256-GCM Authenticated Encryption at Rest (`ChatMessageCrypto.kt`)**:
-  - Every chat message (`ChatMessageEntity`) and session preview (`ChatSessionEntity`) persisted in the local Room database (`leo_ai_room.db`) is encrypted using `AES/GCM/NoPadding` with a 256-bit key managed by the hardware-backed `AndroidKeyStore`.
+- **AES-256-GCM Authenticated Encryption at Rest (`Aes256GcmCrypto.kt` & `ChatMessageCrypto.kt`)**:
+  - Every chat message (`ChatMessageEntity`), session preview (`ChatSessionEntity`), training profile (`TrainingProfileEntity`), synthetic Q&A pair (`TrainingQaPairEntity`), and ingested raw document (`IngestedDocumentEntity`) persisted in the local Room database (`leo_ai_room.db`, schema v4) is encrypted using `AES/GCM/NoPadding` with a 256-bit key managed by the hardware-backed `AndroidKeyStore`.
   - **Unique 96-Bit Nonce/IV**: Generates a fresh 12-byte cryptographically random IV via `SecureRandom` for every write, never reusing nonces.
-  - **Context Binding with AAD**: Binds the conversation `sessionId` as Associated Authenticated Data (AAD) alongside the 128-bit authentication tag so ciphertexts cannot be moved across sessions or modified undetected.
-- **Input Sanitization & Parameterized SQL (`InputBoundsValidator.kt` & `ChatMessageDao.kt`)**:
-  - Enforces strict character bounds (`<= 4,000` chars for messages, `<= 80` chars for session titles, `<= 140` chars for previews) and role validation (`user` | `assistant`) prior to persistence.
+  - **Context Binding with AAD**: Binds the owning `sessionId` or `profileId` as Associated Authenticated Data (AAD) alongside the 128-bit authentication tag so ciphertexts cannot be moved across sessions/profiles or modified undetected.
+- **Input Sanitization & Parameterized SQL (`MessageValidator.kt`, `InputBoundsValidator.kt` & Room DAOs)**:
+  - Strips control characters, normalizes line endings, and enforces strict character bounds (`<= 4,000` chars for messages/answers, `<= 32,000` chars for ingested raw documents, `<= 80` chars for session titles, `<= 140` chars for previews) prior to persistence.
   - Uses compile-time KSP-verified Room `@Query` bindings exclusively.
+- **Firebase App Check & Zero Hardcoded Keys**:
+  - Uses Firebase AI Logic protected by Firebase App Check (`AppCheckInitializer.kt`) with zero hardcoded API keys or `.env` secrets.
 
 ---
 

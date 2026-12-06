@@ -3,7 +3,7 @@
 Auto-Generated Unsloth 4-Bit QLoRA Training Script
 Detected Hardware: x86_64 (12.0 GB)
 Selected Student Model: unsloth/Qwen2.5-7B-Instruct-bnb-4bit
-Dataset Schema: chatml (4 verified rows)
+Dataset Schema: chatml (7393 verified rows)
 """
 
 import torch

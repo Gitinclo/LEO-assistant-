@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.0] - 2026-11-11
+
+### Added
+- **Real-Time Gemini 3.8 Flash Integration (`LeoCompanionEngine.kt` & `AppCheckInitializer.kt`)**:
+  - Connected LEO chat directly to `Firebase.ai.generativeModel("gemini-3.8-flash")` with real-time token streaming (`sendMessageStream`), multi-turn history, and Firebase App Check initialization.
+- **Train My AI Studio (`TrainAiScreen.kt`, `LeoTrainingEngine.kt`, `TrainingDao.kt`)**:
+  - Built a 3-stage in-app fine-tuning studio: (1) Dataset Ingestion & Judge, (2) Hardware-Matched Unsloth 4-bit QLoRA Configurator, and (3) Side-by-Side Base vs. Trained Evaluator.
+  - Added encrypted Room persistence for custom training profiles (`TrainingProfileEntity`) and Q&A pairs (`TrainingQaPairEntity`), plus live profile injection into LEO chat.
+- **Dataset Ingestion Vault & Local Ollama Prompt Flow Orchestrator (`IngestedDocumentEntity.kt` & `OllamaDatasetOrchestrator.kt`)**:
+  - Added Room database v4 table `ingested_documents` with Android Keystore AES-256-GCM encryption at rest and sliding-window document chunking (`DocumentIngestionChunker`, 1,400-char chunks with 180-char overlap).
+  - Built `OllamaDatasetOrchestrator` to orchestrate local Ollama teacher prompts (`llama3.3`, `qwen2.5:14b`, `qwen2.5-coder:7b`), AI-as-a-Judge quality grading, and SHA-256 normalized question deduplication.
+- **Autonomous 4-Phase Local Python ML Pipeline (`ml_pipeline/`)**:
+  - Created `phase1_hardware_env.py`, `phase2_synthetic_dataset.py`, `phase3_qlora_trainer.py`, `phase4_evaluate_judge.py`, and `run_pipeline.py` with `--self-test` verification.
+- **Message Sanitization & Keystore AES-256-GCM Utilities (`MessageValidator.kt` & `Aes256GcmCrypto.kt`)**:
+  - Added control-character stripping, newline normalization, character limit enforcement (`4,000` chars), payload inspection, key rotation, and Room `@TypeConverter` support.
+
+---
+
 ## [1.1.0] - 2026-11-09
 
 ### Added
@@ -48,7 +66,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Full multi-turn conversation UI with optimistic message rendering.
   - Animated 3-dot typing indicator (*"thinking…"*, *"here when you need"*).
   - Automatic session titling from initial user query and preview generation.
-  - On-device LEO companion engine providing calm, structured responses without external API keys.
 - **History Screen**:
   - Chronological conversation grouping (**TODAY**, **YESTERDAY**, **EARLIER**).
   - One-tap conversation resume and individual session deletion.
@@ -60,5 +77,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Persistence & Architecture**:
   - Local **Room Database** (`leo_ai_room.db`) with KSP code generation, DAOs, and reactive `Flow` queries for offline-first session and message storage.
   - Unidirectional data flow with Jetpack Compose, ViewModel, and StateFlow.
-- **CI / CD**:
-  - Automated GitHub Actions workflow (`.github/workflows/build.yml`) for building and publishing debug APKs.
